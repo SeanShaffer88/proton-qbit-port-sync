@@ -1,3 +1,7 @@
+### Unreleased
+
+- Check a saved port-forwarding log from the terminal without changing either app.
+
 ### Native Windows installer
 
 Download **proton-qbit-port-sync-0.2.0-setup.exe** below and follow the setup wizard. No manual script commands or administrator rights required.

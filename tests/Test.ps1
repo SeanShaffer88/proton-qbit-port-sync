@@ -73,8 +73,8 @@ $zipPath = Join-Path $releaseOutput 'proton-qbit-port-sync-0.1.0-windows.zip'
 $archive = [IO.Compression.ZipFile]::OpenRead($zipPath)
 try {
     $entries = @($archive.Entries | ForEach-Object FullName)
-    Assert ($entries.Count -eq 8) 'Unexpected release file count'
-    foreach ($required in @('Install.cmd','Setup.ps1','Install.ps1','Watch-Port.ps1','Uninstall.ps1','PortSync.psm1','README.md','LICENSE')) {
+    Assert ($entries.Count -eq 9) 'Unexpected release file count'
+    foreach ($required in @('Install.cmd','Setup.ps1','Install.ps1','Watch-Port.ps1','Uninstall.ps1','PortSync.psm1','Preview-PortLog.ps1','README.md','LICENSE')) {
         Assert ($entries -contains $required) "Missing packaged file: $required"
     }
     Assert (!($entries | Where-Object { $_ -match '(credential|config\.json|\.log$|\.ini$|\.git/)' })) 'Private runtime files packaged'

@@ -114,3 +114,13 @@ Tests cover stale/error/malformed leases, preserving INI sections and VPN bindin
 Implementation references: [qBittorrent Web API](https://github.com/qbittorrent/qBittorrent/wiki/WebUI-API-%28qBittorrent-4.1%29), [qBittorrent password implementation](https://github.com/qbittorrent/qBittorrent/blob/release-5.2.4/src/base/utils/password.cpp).
 
 MIT licensed. Contributions and reports with redacted log examples are welcome. Never attach credentials, complete Proton logs, personal IP addresses, or runtime configuration to a public issue.
+
+## Preview a saved log excerpt
+
+    pwsh -NoProfile -File .\Preview-PortLog.ps1 -LogPath .\proton-example.log
+
+This checks the last 500 lines with the same lease rules as the watcher and
+prints JSON. It does not contact either app, inspect live connection state,
+or change settings. A valid lease returns the port; a missing, stale or
+unsuccessful lease returns null. This is not proof the VPN is connected.
+Use -Now to test historical samples against a fixed time.
