@@ -2,6 +2,10 @@
 
 Keep qBittorrent’s listening port in step with Proton VPN port forwarding on Windows.
 
+**On this page:** [Start here](#start-here) · [Guide](#help-and-reference)
+
+## Start here
+
 Use the Windows installer and check the requirements below. You need an existing Proton VPN connection with port forwarding.
 
 [Downloads](https://github.com/SeanShaffer88/proton-qbit-port-sync/releases)
@@ -9,12 +13,6 @@ Use the Windows installer and check the requirements below. You need an existing
 A small Windows background watcher that keeps qBittorrent's incoming port matched to Proton VPN's active forwarded port. No Python, third-party packages, administrator account, or qBittorrent restart required.
 
 **Initial release:** supports the Proton VPN Windows client log format and qBittorrent 5.x. This is an independent community project, not affiliated with Proton or qBittorrent.
-
-## How it works
-
-Every 10 seconds, the watcher checks that the configured VPN adapter is up, reads the latest successful port-forwarding lease from Proton's local client log, and updates qBittorrent through its authenticated localhost API. It verifies the result and preserves the configured VPN interface binding. It disables qBittorrent's random listening port and UPnP/NAT-PMP to keep the forwarded port consistent.
-
-The watcher waits when qBittorrent is closed, the VPN is disconnected, or the latest lease is missing, stale, or unsuccessful. It never launches qBittorrent or reconnects Proton. Its log contains status and port numbers, not passwords or copies of Proton logs.
 
 ## Requirements
 
@@ -87,6 +85,25 @@ If Web UI is already enabled, the installer refuses to overwrite it. Bind the ex
 
 The watcher has the same administrative access to qBittorrent as its Web UI credential. Keep the runtime directory private. DPAPI protects the saved password from other accounts, but cannot protect it from programs already running as you.
 
+## Stop and uninstall
+
+```powershell
+& "$env:LOCALAPPDATA\ProtonQbitPortSync\Uninstall.ps1"
+```
+
+This stops the watcher and removes its Startup shortcut. To also disable the Web UI enabled by this installer, exit qBittorrent and add `-RestoreWebUI`. Existing Web UI installations are left alone. Runtime files, the encrypted credential, and the pre-installation backup are retained so you can inspect or remove them yourself. Other qBittorrent preferences are not rolled back.
+
+## Help and reference
+
+<details>
+<summary>Usage and troubleshooting</summary>
+
+## How it works
+
+Every 10 seconds, the watcher checks that the configured VPN adapter is up, reads the latest successful port-forwarding lease from Proton's local client log, and updates qBittorrent through its authenticated localhost API. It verifies the result and preserves the configured VPN interface binding. It disables qBittorrent's random listening port and UPnP/NAT-PMP to keep the forwarded port consistent.
+
+The watcher waits when qBittorrent is closed, the VPN is disconnected, or the latest lease is missing, stale, or unsuccessful. It never launches qBittorrent or reconnects Proton. Its log contains status and port numbers, not passwords or copies of Proton logs.
+
 ## Status and troubleshooting
 
 ```powershell
@@ -101,13 +118,20 @@ Get-Content "$env:LOCALAPPDATA\ProtonQbitPortSync\sync.log" -Tail 20
 
 Proton log formats can change. Unsupported or ambiguous records are ignored. Port matching improves incoming connectivity; it cannot guarantee torrent speed or compensate for slow Wi-Fi, overloaded servers, or limited peers. This watcher is not a VPN kill switch.
 
-## Stop and uninstall
+## Preview a saved log excerpt
 
-```powershell
-& "$env:LOCALAPPDATA\ProtonQbitPortSync\Uninstall.ps1"
-```
+    pwsh -NoProfile -File .\Preview-PortLog.ps1 -LogPath .\proton-example.log
 
-This stops the watcher and removes its Startup shortcut. To also disable the Web UI enabled by this installer, exit qBittorrent and add `-RestoreWebUI`. Existing Web UI installations are left alone. Runtime files, the encrypted credential, and the pre-installation backup are retained so you can inspect or remove them yourself. Other qBittorrent preferences are not rolled back.
+This checks the last 500 lines with the same lease rules as the watcher and
+prints JSON. It does not contact either app, inspect live connection state,
+or change settings. A valid lease returns the port; a missing, stale or
+unsuccessful lease returns null. This is not proof the VPN is connected.
+Use -Now to test historical samples against a fixed time.
+
+</details>
+
+<details>
+<summary>Build, tests and automation</summary>
 
 ## Development
 
@@ -121,12 +145,4 @@ Implementation references: [qBittorrent Web API](https://github.com/qbittorrent/
 
 MIT licensed. Contributions and reports with redacted log examples are welcome. Never attach credentials, complete Proton logs, personal IP addresses, or runtime configuration to a public issue.
 
-## Preview a saved log excerpt
-
-    pwsh -NoProfile -File .\Preview-PortLog.ps1 -LogPath .\proton-example.log
-
-This checks the last 500 lines with the same lease rules as the watcher and
-prints JSON. It does not contact either app, inspect live connection state,
-or change settings. A valid lease returns the port; a missing, stale or
-unsuccessful lease returns null. This is not proof the VPN is connected.
-Use -Now to test historical samples against a fixed time.
+</details>
