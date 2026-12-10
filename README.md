@@ -1,5 +1,11 @@
 # Proton qBittorrent Port Sync
 
+Keep qBittorrent’s listening port in step with Proton VPN port forwarding on Windows.
+
+Use the Windows installer and check the requirements below. You need an existing Proton VPN connection with port forwarding.
+
+[Downloads](https://github.com/SeanShaffer88/proton-qbit-port-sync/releases)
+
 A small Windows background watcher that keeps qBittorrent's incoming port matched to Proton VPN's active forwarded port. No Python, third-party packages, administrator account, or qBittorrent restart required.
 
 **Initial release:** supports the Proton VPN Windows client log format and qBittorrent 5.x. This is an independent community project, not affiliated with Proton or qBittorrent.
